@@ -68,7 +68,7 @@ deploy_job:
   image: docker:27
   script:
     - echo "Deployment started"
-    - echo '"Backend image: $CI_REGISTRY_IMAGE/backend:v1"'
-    - echo '"Frontend image: $CI_REGISTRY_IMAGE/frontend:v1"'
+    - 'echo "Backend image: $CI_REGISTRY_IMAGE/backend:v1"'
+    - 'echo "Frontend image: $CI_REGISTRY_IMAGE/frontend:v1"'
     - echo "Deployment completed"
   when: manual
