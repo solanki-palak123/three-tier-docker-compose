@@ -22,3 +22,53 @@ test_job:
      - pip install -r backend/requirements.txt
      - pip install pytest
      - python -m pytest backend/tests/ -v
+
+
+security_scan:
+   stage: security
+   image: python:3.12
+   script:
+     - pip install pip-audit
+     - pip-audit -r backend/requirements.txt
+
+
+build_job:
+   stage: build
+   image: docker:27
+   script:
+     - docker build -t three-tier-backend:v1 backend/
+     - docker build -t three-tier-frontend:v1 frontend/
+   services:
+     - name: docker:27-dind
+       alias: docker
+   variables:
+      DOCKER_HOST: "tcp://docker:2375"
+      DOCKER_TLS_CERTDIR: ""
+
+
+publish_job:
+  stage: publish
+  image: docker:27
+  services:
+    - name: docker:27-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: "tcp://docker:2375"
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker build -t "$CI_REGISTRY_IMAGE/backend:v1" backend/
+    - docker build -t "$CI_REGISTRY_IMAGE/frontend:v1" frontend/
+    - docker push "$CI_REGISTRY_IMAGE/backend:v1"
+    - docker push "$CI_REGISTRY_IMAGE/frontend:v1"
+
+
+deploy_job:
+  stage: deploy
+  image: docker:27
+  script:
+    - echo "Deployment started"
+    - echo "Backend image: $CI_REGISTRY_IMAGE/backend:v1"
+    - echo "Frontend image: $CI_REGISTRY_IMAGE/frontend:v1"
+    - echo "Deployment completed"
+  when: manual
