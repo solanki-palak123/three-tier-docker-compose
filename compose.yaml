@@ -25,7 +25,7 @@ services:
       POSTGRES_USER: appuser
       POSTGRES_PASSWORD: apppassword
     volumes:
-      - db_data:/var/lib/pstgresql/data
+      - db_data:/var/lib/postgresql/data
 
 volumes:
    db_data:

@@ -1,0 +1,24 @@
+stages:
+  - lint
+  - test
+  - security
+  - build
+  - publish
+  - deploy
+
+
+backend_lint:
+   stage: lint
+   image: python:3.12
+   script:
+     - pip install ruff
+     - ruff check backend/
+
+
+test_job:
+   stage: test
+   image: python:3.12
+   script:
+     - pip install -r backend/requirements.txt
+     - pip install pytest
+     - python -m pytest backend/tests/ -v
