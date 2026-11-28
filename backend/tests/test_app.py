@@ -1,4 +1,3 @@
-import flask
 from backend.app import app
 
 
