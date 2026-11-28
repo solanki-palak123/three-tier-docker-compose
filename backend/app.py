@@ -1,4 +1,5 @@
 import os
+
 import psycopg2
 from flask import Flask, jsonify
 
@@ -24,7 +25,7 @@ def database():
 
         return jsonify({"message": "Database connected successfully!"})
 
-    except Exception as error:
+    except psycopg2.Error as error:
         return jsonify({"error": str(error)}), 500
 
 
