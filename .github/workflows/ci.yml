@@ -64,3 +64,18 @@ jobs:
 
           - name: Run pip-audit
             run: pip-audit -r backend/requirements.txt
+
+   build_job:
+        runs-on: ubuntu-latest
+        steps:
+          - name: Checkout repository
+            uses: actions/checkout@v5
+
+          - name: Setup Docker Buildx
+            uses: docker/setup-buildx-action@v3
+
+          - name: Build backend image
+            run: docker build -t backend-image:v1 backend/
+
+          - name: Build frontend image
+            run: docker build -t frontend-image:v1 frontend/
