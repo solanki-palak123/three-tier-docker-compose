@@ -1,0 +1,14 @@
+name: Three-tier-CI
+
+on:
+  push:
+     branches:
+       - master
+
+
+jobs:
+  first_job:
+      runs-on: ubuntu-latest
+      steps:
+        - name: Welcome
+          run: echo "My first github actions workflows!"
