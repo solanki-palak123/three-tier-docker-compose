@@ -31,6 +31,7 @@ jobs:
             cache-dependency-path: backend/requirements.txt
 
         - name: Check Python version
+          if: matrix.python-version == '3.12'
           run: python --version
 
         - name: Install Dependencies
