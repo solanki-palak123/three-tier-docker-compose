@@ -111,3 +111,28 @@ jobs:
              run: |
                 docker push ghcr.io/solanki-palak123/backend-image:v1
                 docker push ghcr.io/solanki-palak123/frontend-image:v1
+
+
+   deploy_job:
+          runs-on: ubuntu-latest
+          needs: publish_job
+          steps:
+           - name: Checkout repository
+             uses: actions/checkout@v5
+
+           - name: Login to GHCR
+             uses: docker/login-action@v4
+             with:
+               registry: ghcr.io
+               username: ${{ github.actor }}
+               password: ${{ secrets.GITHUB_TOKEN}}
+
+           - name: pull image
+             run: |
+               docker pull ghcr.io/solanki-palak123/backend-image:v1
+               docker pull ghcr.io/solanki-palak123/frontend-image:v1
+           - name: deploy backend
+             run: docker run -d --name backend-container ghcr.io/solanki-palak123/backend-image:v1
+
+           - name: deploy frontend
+             run: docker run -d --name frontend-container ghcr.io/solanki-palak123/frontend-image:v1
