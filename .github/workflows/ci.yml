@@ -32,8 +32,17 @@ jobs:
         - name: Install pytest
           run: pip install pytest
 
+        - name: Install pytest-html
+          run: pip install pytest-html
+
         - name: Run tests
-          run: python -m pytest backend/tests/ -v
+          run: python -m pytest backend/tests/ -v --html=report.html
+
+        - name: Upload test report
+          uses: actions/upload-artifact@v4
+          with:
+              name: test-report
+              path: report.html
 
    lint_job:
         runs-on: ubuntu-latest
