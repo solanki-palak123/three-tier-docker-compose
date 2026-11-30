@@ -30,7 +30,7 @@ jobs:
         - name: Run tests
           run: python -m pytest backend/tests/ -v
 
-    lint_job:
+   lint_job:
         runs-on: ubuntu-latest
         steps:
           - name: Setup python
