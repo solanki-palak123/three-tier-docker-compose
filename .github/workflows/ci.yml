@@ -105,7 +105,7 @@ jobs:
            - name: build images
              run: |
                 docker build -t ghcr.io/solanki-palak123/backend-image:v1 backend/
-                docker build -t ghcr.io/solanki-palak123/frontend-image:v1 frontend/>
+                docker build -t ghcr.io/solanki-palak123/frontend-image:v1 frontend/
 
            - name: publish image
              run: |
