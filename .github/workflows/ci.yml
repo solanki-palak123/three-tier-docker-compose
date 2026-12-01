@@ -66,6 +66,8 @@ jobs:
 
    lint_job:
         runs-on: ubuntu-latest
+        env:
+          ENVIRONMENT: Devlopment
         steps:
           - name: Checkout repository
             uses: actions/checkout@v5
@@ -81,6 +83,8 @@ jobs:
           - name: Run lint
             run: ruff check backend/
 
+          - name: Display Enviormnent
+            run: echo "${{ env.ENVIRONMENT }}"
 
    security_job:
         runs-on: ubuntu-latest
