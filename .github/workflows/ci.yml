@@ -5,6 +5,9 @@ on:
      branches:
        - master
 
+env:
+  APP_NAME: Three-Tier-App
+
 
 permissions:
   contents: read
@@ -19,9 +22,13 @@ jobs:
           python-version: ["3.10", "3.11", "3.12"]
           exclude:
              - python-version: "3.10"
+
       steps:
         - name: Checkout repository
           uses: actions/checkout@v5
+
+        - name: Display app name
+          run: echo "${{ env.APP_NAME }}"
 
         - name: Setup Python
           uses: actions/setup-python@v6
