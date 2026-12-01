@@ -176,6 +176,10 @@ jobs:
            - name: deploy frontend
              run: docker run -d --name frontend-container ghcr.io/solanki-palak123/frontend-image:v1
 
+           - name: Use Development Secret
+             run: echo "development secret configured"
+             env:
+               DEV_SECRET: ${{ secrets.DEV_SECRET }}
 
 
    report_job:
