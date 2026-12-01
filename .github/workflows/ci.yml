@@ -103,6 +103,11 @@ jobs:
           - name: Run pip-audit
             run: pip-audit -r backend/requirements.txt
 
+          - name: use secret
+            run: echo "Secret is configured"
+            env:
+              MY_SECRET: ${{ secrets.MY_SECRET }}
+
    build_job:
         runs-on: ubuntu-latest
         steps:
