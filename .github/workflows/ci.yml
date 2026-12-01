@@ -153,6 +153,7 @@ jobs:
 
    deploy_job:
           runs-on: ubuntu-latest
+          environment: development
           needs: publish_job
           steps:
            - name: Checkout repository
@@ -174,6 +175,7 @@ jobs:
 
            - name: deploy frontend
              run: docker run -d --name frontend-container ghcr.io/solanki-palak123/frontend-image:v1
+
 
 
    report_job:
