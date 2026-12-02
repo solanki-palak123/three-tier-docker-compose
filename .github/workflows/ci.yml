@@ -1,5 +1,9 @@
 name: Three-tier-CI
 
+concurrency:
+    group: ci-pipeline
+    cancel-in-progress: true
+
 on:
  push:
   branches:
