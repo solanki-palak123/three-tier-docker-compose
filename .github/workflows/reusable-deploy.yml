@@ -2,12 +2,15 @@ name: reusable deploy workflow
 
 on:
  workflow_call:
-
+    inputs:
+      environment:
+        required: true
+        type: string
 
 jobs:
   deploy:
    runs-on: ubuntu-latest
-   environment: development
+   environment: ${{ inputs.environment }}
 
    steps:
      - uses: actions/checkout@v5
@@ -29,3 +32,6 @@ jobs:
 
      - name: run frontend
        run: docker run -d --name frontend-container ghcr.io/solanki-palak123/frontend-image:v1
+
+     - name: Show selected environment
+       run: echo "Deploying to ${{ inputs.environment }}"
