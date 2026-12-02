@@ -44,3 +44,23 @@ jobs:
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: ${{ inputs.environment }}
+
+  output_job:
+      runs-on: ubuntu-latest
+      outputs:
+        app_version: ${{ steps.version_step.outputs.version }}
+      steps:
+        - name: generate_version
+          id: version_step
+          run: echo "version=v2" >> $GITHUB_OUTPUT
+
+        - name: show version
+          run: echo "Version is ${{ steps.version_step.outputs.version }}"
+
+
+  consume_job:
+      runs-on: ubuntu-latest
+      needs: output_job
+      steps:
+       - name: use output
+         run: echo "version is ${{ needs.output_job.outputs.app_version }}"
