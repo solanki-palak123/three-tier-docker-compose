@@ -21,3 +21,6 @@ jobs:
         with:
           name: test-report
           path: report.html
+
+      - name: Show Repository
+        run: echo "${{ github.repository }}"
