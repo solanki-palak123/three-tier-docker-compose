@@ -3,7 +3,7 @@ name: Three-tier-CI
 on:
  push:
   branches:
-   master:
+   - master
 
 
 permissions:
