@@ -13,8 +13,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - uses: Install pip-audit
+      - name: Install pip-audit
         run: pip install pip-audit
 
-      - uses: run pip-audit
+      - name: run pip-audit
         run: pip-audit -r backend/requirements.txt
