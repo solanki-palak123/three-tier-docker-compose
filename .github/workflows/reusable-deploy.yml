@@ -27,4 +27,4 @@ jobs:
      - name: deploy
        run:
          docker run -d --name backend-container ghcr.io/solanki-palak123/backend-image:v1
-         docker run -d --name frontend-container /solanki-palak123/frontend-image:v1
+         docker run -d --name frontend-container ghcr.io/solanki-palak123/frontend-image:v1
