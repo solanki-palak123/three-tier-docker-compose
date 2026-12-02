@@ -10,17 +10,8 @@ jobs:
       - name: check repo
         uses: actions/checkout@v5
 
-      - name: setup python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: backend/requirements.txt
-
-      - name: install dependencies
-        run: |
-          pip install -r backend/requirements.txt
-          pip install pytest pytest-html
+      - name: Setup python Environment
+        uses: ./.github/actions/setup-python
 
       - name: run tests
         run: python -m pytest backend/tests/ -v --html=report.html
