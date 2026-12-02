@@ -1,0 +1,23 @@
+name: Reusable Lint workflow
+
+on:
+ workflow_call:
+
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: 3.12
+
+      - name: install ruff
+        run: pip install ruff
+
+      - name: run lint
+        run: ruff check backend/
+
+

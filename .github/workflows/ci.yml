@@ -1,195 +1,34 @@
 name: Three-tier-CI
 
 on:
-  push:
-     branches:
-       - master
-
-env:
-  APP_NAME: Three-Tier-App
+ push:
+  branches:
+   master:
 
 
 permissions:
-  contents: read
-  packages: write
+   contents: read
+   packages: write
 
 
 jobs:
-   first_job:
-      runs-on: ubuntu-latest
-      strategy:
-        matrix:
-          python-version: ["3.10", "3.11", "3.12"]
-          exclude:
-             - python-version: "3.10"
+  test_job:
+    uses: ./github/workflows/reusable-test.yml
 
-      steps:
-        - name: Checkout repository
-          uses: actions/checkout@v5
+  lint_job:
+    uses: ./github/workflows/reusable-lint.yml
 
-        - name: Display app name
-          run: echo "${{ env.APP_NAME }}"
+  security_job:
+    uses: ./github/workflows/reusable-security.yml
 
-        - name: Setup Python
-          uses: actions/setup-python@v6
-          with:
-            python-version: ${{ matrix.python-version }}
-            cache: 'pip'
-            cache-dependency-path: backend/requirements.txt
+  build_job:
+    needs: [test_job, lint_job, security_job]
+    uses: ./github/workflows/reusable-build.yml
 
-        - name: Check Python version
-          if: matrix.python-version == '3.13'
-          run: python --version
+  publish_job:
+    needs: build_job
+    uses: ./github/workflows/reusable-publish.yml
 
-        - name: Test failure
-          continue-on-error: true
-          run: exit 1
-
-
-        - name: Install Dependencies
-          run: pip install  -r backend/requirements.txt
-
-        - name: Install pytest
-          run: pip install pytest
-
-        - name: Install pytest-html
-          run: pip install pytest-html
-
-        - name: Run tests
-          run: python -m pytest backend/tests/ -v --html=report.html
-
-        - name: Upload test report
-          uses: actions/upload-artifact@v4
-          with:
-              name: test-report
-              path: report.html
-
-   lint_job:
-        runs-on: ubuntu-latest
-        env:
-          ENVIRONMENT: Devlopment
-        steps:
-          - name: Checkout repository
-            uses: actions/checkout@v5
-
-          - name: Setup python
-            uses: actions/setup-python@v6
-            with:
-              python-version: "3.12"
-
-          - name: Install ruff
-            run: pip install ruff
-
-          - name: Run lint
-            run: ruff check backend/
-
-          - name: Display Enviormnent
-            run: echo "${{ env.ENVIRONMENT }}"
-
-   security_job:
-        runs-on: ubuntu-latest
-        steps:
-          - name: Checkout repository
-            uses: actions/checkout@v5
-
-          - name: Setup python
-            uses: actions/setup-python@v6
-            with:
-              python-version: "3.12"
-
-          - name: Install pip-audit
-            run: pip install pip-audit
-
-          - name: Run pip-audit
-            run: pip-audit -r backend/requirements.txt
-
-          - name: use secret
-            run: echo "Secret is configured"
-            env:
-              MY_SECRET: ${{ secrets.MY_SECRET }}
-
-   build_job:
-        runs-on: ubuntu-latest
-        steps:
-          - name: Checkout repository
-            uses: actions/checkout@v5
-
-          - name: Setup Docker Buildx
-            uses: docker/setup-buildx-action@v4
-
-          - name: Build backend image
-            run: docker build -t backend-image:v1 backend/
-
-          - name: Build frontend image
-            run: docker build -t frontend-image:v1 frontend/
-
-   publish_job:
-         runs-on: ubuntu-latest
-         needs: build_job
-         steps:
-           - name: Checkout repository
-             uses: actions/checkout@v5
-
-           - name: Login to GHCR
-             uses: docker/login-action@v4
-             with:
-               registry: ghcr.io
-               username: ${{ github.actor }}
-               password: ${{ secrets.GITHUB_TOKEN}}
-
-           - name: setup docker buildx
-             uses: docker/setup-buildx-action@v4
-
-           - name: build images
-             run: |
-                docker build -t ghcr.io/solanki-palak123/backend-image:v1 backend/
-                docker build -t ghcr.io/solanki-palak123/frontend-image:v1 frontend/
-
-           - name: publish image
-             run: |
-                docker push ghcr.io/solanki-palak123/backend-image:v1
-                docker push ghcr.io/solanki-palak123/frontend-image:v1
-
-
-   deploy_job:
-          runs-on: ubuntu-latest
-          environment: development
-          needs: publish_job
-          steps:
-           - name: Checkout repository
-             uses: actions/checkout@v5
-
-           - name: Login to GHCR
-             uses: docker/login-action@v4
-             with:
-               registry: ghcr.io
-               username: ${{ github.actor }}
-               password: ${{ secrets.GITHUB_TOKEN}}
-
-           - name: pull image
-             run: |
-               docker pull ghcr.io/solanki-palak123/backend-image:v1
-               docker pull ghcr.io/solanki-palak123/frontend-image:v1
-           - name: deploy backend
-             run: docker run -d --name backend-container ghcr.io/solanki-palak123/backend-image:v1
-
-           - name: deploy frontend
-             run: docker run -d --name frontend-container ghcr.io/solanki-palak123/frontend-image:v1
-
-           - name: Use Development Secret
-             run: echo "development secret configured"
-             env:
-               DEV_SECRET: ${{ secrets.DEV_SECRET }}
-
-
-   report_job:
-          runs-on: ubuntu-latest
-          needs: first_job
-          steps:
-            - name: download artifacts
-              uses: actions/download-artifact@v4
-              with:
-                name: test-report
-                path: ./downloaded-report
-            - name: verify download image
-              run: ls ./downloaded-report
+  deploy_job:
+    needs: publish_job
+    uses: ./github/workflows/reusable-deploy.yml

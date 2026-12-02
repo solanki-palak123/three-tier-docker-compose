@@ -1,0 +1,20 @@
+name: Reusable security workflow
+
+on:
+  workflow_call:
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python:v6
+        with:
+          python-version: "3.12"
+
+      - uses: Install pip-audit
+        run: pip install pip-audit
+
+      - uses: run pip-audit
+        run: pip-audit -r backend/requirements.txt
