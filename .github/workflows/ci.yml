@@ -52,12 +52,11 @@ jobs:
     uses: ./.github/workflows/reusable-publish.yml
 
   deploy_job:
-    permissions:
-        contents: read
     needs: publish_job
     uses: ./.github/workflows/reusable-deploy.yml
+    secrets: inherit
     with:
-      environment: ${{ inputs.environment }}
+      environment: ${{ inputs.environment || 'development' }}
 
   output_job:
       runs-on: ubuntu-latest
