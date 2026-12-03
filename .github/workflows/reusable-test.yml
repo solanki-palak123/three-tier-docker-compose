@@ -37,15 +37,15 @@ jobs:
         run: echo "workflow cancelled"
 
       - name: check branch
-        if: (github.ref_name, 'master')
+        if: contains(github.ref_name, 'master')
         run: echo "Master branch found"
 
       - name: check branch prefix
-        if: (github.ref_name, '/refs/heads/')
+        if: startsWith(github.ref, 'refs/heads/')
         run: echo "This is a branch"
 
       - name: check branch suffix
-        if: (github.ref_name, 'master')
+        if: endsWith(github.ref, 'master')
         run: echo "This is master branch"
 
 
