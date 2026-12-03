@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: check repo
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup python Environment
         uses: ./.github/actions/setup-python
