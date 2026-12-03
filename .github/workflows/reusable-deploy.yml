@@ -26,15 +26,25 @@ jobs:
        run: aws sts get-caller-identity
 
        
-     - name: Test EC2 connection through SSM
+     
+     - name: Deploy application to EC2
        run: |
          COMMAND_ID=$(aws ssm send-command \
            --instance-ids "i-00c9c28e703575c93" \
            --document-name "AWS-RunShellScript" \
-           --comment "GitHub Actions SSM connection test" \
-           --parameters '{"commands":["whoami","docker ps"]}' \
+           --comment "Deploy three-tier application" \
+           --parameters 'commands=[
+             "mkdir -p /opt/three-tier-app",
+             "curl -fsSL https://raw.githubusercontent.com/solanki-palak123/three-tier-docker-compose/master/compose.prod.yaml -o /opt/three-tier-app/compose.prod.yaml",
+             "docker compose -f /opt/three-tier-app/compose.prod.yaml config",
+             "docker compose -f /opt/three-tier-app/compose.prod.yaml pull",
+             "docker compose -f /opt/three-tier-app/compose.prod.yaml up -d --remove-orphans",
+             "docker compose -f /opt/three-tier-app/compose.prod.yaml ps"
+           ]' \
            --query "Command.CommandId" \
            --output text)
+
+         echo "SSM Command ID: $COMMAND_ID"
 
          aws ssm wait command-executed \
            --command-id "$COMMAND_ID" \
@@ -46,25 +56,6 @@ jobs:
            --query "StandardOutputContent" \
            --output text
 
-           
-
-     - name: login to GHCR
-       uses: docker/login-action@v4
-       with:
-         registry: ghcr.io
-         username: ${{ github.actor }}
-         password: ${{ secrets.GITHUB_TOKEN }}
-
-     - name: pull
-       run: |
-         docker pull ghcr.io/solanki-palak123/backend-image:v1
-         docker pull ghcr.io/solanki-palak123/frontend-image:v1
-
-     - name: run backend
-       run: docker run -d --name backend-container ghcr.io/solanki-palak123/backend-image:v1
-
-     - name: run frontend
-       run: docker run -d --name frontend-container ghcr.io/solanki-palak123/frontend-image:v1
 
      - name: Show selected environment
        run: echo "Deploying to ${{ inputs.environment }}"
