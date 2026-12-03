@@ -19,31 +19,41 @@ on:
          - development
          - production
 
-
 permissions:
    contents: read
-   packages: write
-
 
 jobs:
   test_job:
+    permissions:
+        contents: read
     uses: ./.github/workflows/reusable-test.yml
 
   lint_job:
+    permissions:
+        contents: read
     uses: ./.github/workflows/reusable-lint.yml
 
   security_job:
+    permissions:
+        contents: read
     uses: ./.github/workflows/reusable-security.yml
 
   build_job:
+    permissions:
+        contents: read
     needs: [test_job, lint_job, security_job]
     uses: ./.github/workflows/reusable-build.yml
 
   publish_job:
+    permissions:
+        contents: read
+        packages: write
     needs: build_job
     uses: ./.github/workflows/reusable-publish.yml
 
   deploy_job:
+    permissions:
+        contents: read
     needs: publish_job
     uses: ./.github/workflows/reusable-deploy.yml
     with:
