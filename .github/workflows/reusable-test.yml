@@ -50,4 +50,5 @@ jobs:
 
 
       - name: formatted message
-        run: echo "${{ format('Actor: {0}, Repository: {1}', github.actor, github.repository) }}"
+        run: |
+          echo "${{ format('Actor: {0}, Repository: {1}', github.actor, github.repository) }}"
