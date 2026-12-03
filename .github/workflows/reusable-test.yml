@@ -16,11 +16,38 @@ jobs:
       - name: run tests
         run: python -m pytest backend/tests/ -v --html=report.html
 
+      - name: show failure
+        if: failure()
+        run: echo "Test failed"
+
       - name: upload report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-report
           path: report.html
 
       - name: Show Repository
+        if: github.ref_name == 'master'
         run: echo "${{ github.repository }}"
+
+
+      - name: Workflow cancelled
+        if: cancelled()
+        run: echo "workflow cancelled"
+
+      - name: check branch
+        if: (github.ref_name, 'master')
+        run: echo "Master branch found"
+
+      - name: check branch prefix
+        if: (github.ref_name, '/refs/heads/')
+        run: echo "This is a branch"
+
+      - name: check branch suffix
+        if: (github.ref_name, 'master')
+        run: echo "This is master branch"
+
+
+      - name: formatted message
+        run: echo "${{ format('Actor: {0}, Repository: {1}', github.actor, github.repository) }}"
