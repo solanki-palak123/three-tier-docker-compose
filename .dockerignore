@@ -1,0 +1,17 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Git & CI/CD files
+.git/
+.gitignore
+Jenkinsfile
+
+# Environment & local secrets
+.env
